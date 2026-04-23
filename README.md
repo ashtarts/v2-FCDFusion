@@ -1,23 +1,14 @@
 # FCDFusion — Versão Estendida e Otimizada
 
-## UNIVERSIDADE CATÓLICA DE PERNAMBUCO  
-## Disciplina: PROCESSAMENTO DIGITAL DE IMAGENS  
-## Professor: Francisco Madeiro  
-
 Implementação em Python do método **FCDFusion** para fusão de imagens **visíveis coloridas** e **infravermelhas**, com foco em:
 
-- **preservação de cor**
-- **baixo custo computacional**
-- **comparação com métodos simples de fusão**
-- **avaliação por desvio de cor**
-- **extensão própria do método original**
+- preservação de cor
+- baixo custo computacional
+- comparação com métodos simples de fusão
+- avaliação por desvio de cor
+- extensão própria do método original
 
-Esta versão do projeto amplia o repositório original com:
-- reescrita vetorizada dos métodos principais com **NumPy**
-- correções de bugs encontrados na execução
-- utilitário de **benchmark**
-- exportação de resultados da métrica em **TXT e CSV**
-- novo método **FCDFusion_v2**, com estratégia adaptativa por região
+Esta versão do projeto amplia o [repositório original](https://github.com/HeasonLee/FCDFusion) com melhorias práticas de implementação e uma extensão do método base.
 
 ---
 
@@ -25,7 +16,7 @@ Esta versão do projeto amplia o repositório original com:
 
 Este projeto foi desenvolvido como atividade da disciplina **Processamento Digital de Imagens**, da **Universidade Católica de Pernambuco**, sob orientação do professor **Francisco Madeiro**.
 
-O trabalho tem como base a implementação, análise e extensão de um artigo científico recente da área de fusão de imagens, atendendo aos critérios do miniprojeto da disciplina.
+O trabalho foi baseado na implementação, análise e extensão de um artigo científico recente da área de fusão entre imagens visíveis e infravermelhas, atendendo aos critérios do miniprojeto da disciplina.
 
 ---
 
@@ -55,12 +46,24 @@ Além de reproduzir o método do artigo, esta versão propõe melhorias de imple
 
 ---
 
-## O que foi melhorado nesta versão
+## Melhorias realizadas nesta versão
 
-### 1. Vetorização dos métodos
-Os métodos foram reescritos para evitar loops explícitos em Python sempre que possível, usando operações vetorizadas com **NumPy**.
+As principais melhorias implementadas neste projeto foram:
 
-Isso traz ganhos importantes de desempenho, principalmente em:
+- **Melhorar a velocidade do código**
+- **Corrigir bugs encontrados durante a execução**
+- **Implementar um método chamado FCDFusion_v2, como uma extensão do método original, usando uma estratégia adaptativa por regiões inspirada no conceito de segmentação por crescimento de região discutido em sala**
+
+Essas melhorias foram pensadas para ir além da simples reprodução do artigo, trazendo contribuição prática ao projeto por meio de otimização, correção de problemas reais de execução e proposta de extensão da técnica original.
+
+---
+
+## Descrição das melhorias
+
+### 1. Melhoria de velocidade
+Os métodos principais foram reescritos com melhor aproveitamento de operações vetorizadas em **NumPy**, reduzindo a dependência de loops explícitos em Python.
+
+Isso permitiu melhorar o desempenho principalmente em:
 - `YIQ`
 - `HSV`
 - `FCDFusion`
@@ -68,54 +71,28 @@ Isso traz ganhos importantes de desempenho, principalmente em:
 
 ---
 
-### 2. Correções de bugs
-Durante a execução do projeto original, alguns problemas foram identificados e corrigidos:
+### 2. Correção de bugs
+Durante os testes e execuções do código, foram encontrados e corrigidos problemas relacionados a:
 
-- uso de operações que podiam gerar **overflow**
+- operações que podiam gerar **overflow**
 - dependência de tipos numéricos inadequados em alguns cálculos
-- melhoria de robustez na leitura e processamento dos pares de imagens
-- adaptação do código para ambientes mais atuais de Python/NumPy
+- compatibilidade com versões mais recentes de bibliotecas
+- maior robustez no processamento dos pares de imagens
 
 ---
 
-### 3. Benchmark embutido
-Foi adicionado um modo de benchmark para comparar o tempo de execução dos métodos diretamente pelo terminal.
-
-Isso permite avaliar o impacto da vetorização e comparar os métodos em diferentes máquinas.
-
----
-
-### 4. Exportação da métrica em CSV
-Além do arquivo `.txt`, a avaliação de **color deviation** agora também pode ser salva em **CSV**, facilitando:
-
-- análise em planilhas
-- uso com pandas
-- comparação entre métodos
-- geração de gráficos
-
----
-
-### 5. Novo método: FCDFusion_v2
+### 3. Implementação do FCDFusion_v2
 Foi implementada uma nova variação do método original, chamada **FCDFusion_v2**.
 
-Essa versão adiciona três ideias principais:
+Essa versão foi desenvolvida como uma **extensão do FCDFusion**, incorporando uma lógica adaptativa por regiões, inspirada no conceito discutido em sala sobre **segmentação por crescimento de região**.
 
-#### a) Gamma adaptativo por região
-O valor de gamma deixa de ser totalmente fixo e passa a variar conforme o brilho local da imagem visível.
+Na prática, essa versão busca:
+- ajustar a fusão de forma mais adaptativa conforme o brilho local da imagem;
+- considerar diferenças regionais entre áreas claras e escuras;
+- explorar melhor detalhes relevantes do infravermelho em regiões específicas;
+- suavizar transições para reduzir artefatos.
 
-- regiões escuras recebem ajuste diferente
-- regiões claras recebem ajuste diferente
-- isso ajuda em cenas com mistura de sombra e luz forte
-
-#### b) Peso de fusão baseado em contraste local
-O infravermelho recebe maior influência onde há mais contraste local, permitindo destacar melhor detalhes térmicos relevantes.
-
-#### c) Suavização do mapa de fusão
-É aplicado um suavizamento gaussiano para reduzir artefatos de borda e tornar a transição mais estável.
-
-> **Observação importante:**  
-> A `FCDFusion_v2` usa uma lógica **regional/adaptativa**, inspirada em análise por regiões.  
-> Ela **não implementa crescimento de região clássico** com sementes e expansão por conectividade, mas segue a ideia de ajustar a fusão com base em propriedades locais da imagem.
+> Observação: o `FCDFusion_v2` foi inspirado na ideia de análise regional discutida em sala, servindo como uma extensão conceitual do método original dentro do contexto do projeto.
 
 ---
 
@@ -162,9 +139,9 @@ FCDFusion/
 │   ├── PIAFusion/
 │   └── SeAFusion/
 │
-├── fuse.py                 # versão original
-├── fuse2.py                # versão otimizada / estendida
-├── color_deviation.py      # versão original da métrica
-├── color_deviation2.py     # versão otimizada / estendida da métrica
+├── fuse.py
+├── fuse2.py
+├── color_deviation.py
+├── color_deviation2.py
 ├── README.md
 └── LICENSE

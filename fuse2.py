@@ -37,7 +37,7 @@ def YIQ(visible: np.ndarray, infrared: np.ndarray) -> np.ndarray:
         [0.11,  0.59,  0.30],
         [-0.32, -0.28,  0.60],
         [0.31, -0.52,  0.21],
-    ], dtype=np.float32)
+    ], dtype=np.float32) #as matrizes passam a operar em float32, o que reduz risco de overflow e perda numerica
     m_BGR = np.array([
         [1.00, -1.11,  1.73],
         [1.00, -0.28, -0.64],
@@ -45,14 +45,20 @@ def YIQ(visible: np.ndarray, infrared: np.ndarray) -> np.ndarray:
     ], dtype=np.float32)
 
     h, w = visible.shape[:2]
+  #Converte a imagem visivel para float32 antes dos calculos, evitando problemas de precisao com tipos menores
     vis_f = visible.astype(np.float32).reshape(-1, 3)   # (N, 3)
 
+  #Faz a conversao BGR-YIQ em precisao adequada, reduzindo artefatos 
     yiq = vis_f @ m_YIQ.T                               # (N, 3)  BGR→YIQ
 
+  #Tambem garante float32 no infravermelho antes da fusao 
     ir_flat = infrared[:, :, 0].astype(np.float32).reshape(-1)
     yiq[:, 0] = (yiq[:, 0] + ir_flat) * 0.5            # blend canal Y
 
-    bgr = yiq @ m_BGR.T                                 # (N, 3)  YIQ→BGR
+  #Mistura o canal y com o infravermelho de forma controlada 
+    bgr = yiq @ m_BGR.T                                 # (N,3)  YIQ→BGR
+  #O np.clip eh outra correcao pratica:
+  #garante que nao saiam vetores negativos nem acima de 255 antes de voltar para uint8
     return np.clip(bgr, 0, 255).reshape(h, w, 3).astype(np.uint8)
 
 
@@ -76,15 +82,24 @@ def FCDFusion(visible: np.ndarray, infrared: np.ndarray) -> np.ndarray:
     Operação: escala o vetor de cor visível pelo fator k derivado do infravermelho.
     gamma = 2  ->  alpha = (ir/255)²  (substituível por multiplicação simples)
     """
+
+  #Converte a imagem para float32, para fazer contas mais seguras e rapidas em bloco
     vis = visible.astype(np.float32)                         # (H, W, 3)
+  #Pega o canal do infravermelho de uma vez e aplica o quadrado em toda a imagem ao mesmo tempo
     ir  = infrared[:, :, 0].astype(np.float32)               # (H, W)
 
+  #Normaliza todos os pixels do infravermelho de uma vez e aplica o quadrado em toda a imagem ao mesmo tempo
     alpha = (ir / 255.0) ** 2                                # γ = 2
+  #Para cada pixel, encontra o valor entre os 3 canais RGB. Isso [e feito para a imagem toda em uma operacao vetorizada
+  #no.maximum(...,1.0) evita valores problematicos muito baixos
     vmax  = np.maximum(vis.max(axis=2), 1.0)                 # (H, W)
 
+  #Calcula o fator de fusao k para todos os pixeis de uma vez. Antes isso seria feito dentro de loops, agora acontece em blocos
     k = (vmax + 255.0) * 0.5 / vmax * alpha + 0.5           # (H, W)
 
+  #Aplic o fator k aos 3 canais RGB usando broadcastin. Isso substitui o processameno pixel por pixel 
     fused = vis * k[:, :, np.newaxis]
+  #Limita os valores ao intervalo valido da imagem e converte de volta para uint8
     return np.clip(fused, 0, 255).astype(np.uint8)
 
 
